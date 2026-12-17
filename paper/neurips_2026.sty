@@ -1,0 +1,25 @@
+% STAND-IN for page-count estimation only (same geometry/font as NeurIPS). Not the real style.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{neurips_2026}
+\newif\if@preprint\DeclareOption{preprint}{\@preprinttrue}
+\DeclareOption*{}\ProcessOptions\relax
+\RequirePackage[letterpaper,textwidth=5.5in,textheight=9in,left=1.5in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
+\RequirePackage{times}\RequirePackage{natbib}
+\renewcommand{\normalsize}{\@setfontsize\normalsize\@xpt\@xipt}
+\renewcommand{\small}{\@setfontsize\small\@ixpt\@xpt}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize\@ixpt\@xpt}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize\@viipt\@viiipt}
+\renewcommand{\large}{\@setfontsize\large\@xiipt{14}}
+\renewcommand{\Large}{\@setfontsize\Large\@xivpt{16}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE\@xviipt{20}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{1.5ex plus 0.3ex minus .2ex}{\large\bf\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.8ex plus -0.5ex minus -.2ex}{0.8ex plus .2ex}{\normalsize\bf\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}{-1.5ex plus -0.5ex minus -.2ex}{0.5ex plus .2ex}{\normalsize\bf\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.5ex plus 0.5ex minus .2ex}{-1em}{\normalsize\bf}}
+\def\maketitle{\par\begingroup\vbox{\hsize\textwidth\linewidth\hsize\vskip 0.1in
+ \hrule height4pt\vskip .25in\centering{\LARGE\bf \@title\par}\vskip .25in\hrule height1pt\vskip .2in
+ \def\And{\hfil}\def\AND{\par}{\bf\@author\par}}\vskip .3in\endgroup\thispagestyle{plain}}
+\renewenvironment{abstract}{\centerline{\large\bf Abstract}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\newenvironment{ack}{\section*{Acknowledgments}}{}
+\endinput

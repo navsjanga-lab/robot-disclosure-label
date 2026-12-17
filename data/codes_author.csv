@@ -1,0 +1,155 @@
+robot,page,code,value
+NEO,launch,T,1
+NEO,launch,G,1
+NEO,launch,L,1
+NEO,launch,S,1
+NEO,launch,O,0
+NEO,launch,tE,0
+NEO,launch,cond,0
+NEO,launch,oE,0
+NEO,launch,gE,0
+NEO,launch,hc,1
+NEO,launch,inv,1
+NEO,current,A2,0
+NEO,current,F2,0
+NEO,current,B4,1
+NEO,current,B2,1
+Isaac (original),launch,T,1
+Isaac (original),launch,G,1
+Isaac (original),launch,L,0
+Isaac (original),launch,S,1
+Isaac (original),launch,O,0
+Isaac (original),launch,tE,0
+Isaac (original),launch,cond,0
+Isaac (original),launch,oE,0
+Isaac (original),launch,gE,0
+Isaac (original),launch,hc,0
+Isaac (original),launch,inv,0
+Isaac (original),current,A2,n/a
+Isaac (original),current,F2,n/a
+Isaac (original),current,B4,n/a
+Isaac (original),current,B2,n/a
+Isaac 1,launch,T,1
+Isaac 1,launch,G,1
+Isaac 1,launch,L,1
+Isaac 1,launch,S,1
+Isaac 1,launch,O,0
+Isaac 1,launch,tE,0
+Isaac 1,launch,cond,0
+Isaac 1,launch,oE,0
+Isaac 1,launch,gE,0
+Isaac 1,launch,hc,1
+Isaac 1,launch,inv,0
+Isaac 1,current,A2,0
+Isaac 1,current,F2,0
+Isaac 1,current,B4,0
+Isaac 1,current,B2,1
+Clone Alpha,launch,T,1
+Clone Alpha,launch,G,1
+Clone Alpha,launch,L,1
+Clone Alpha,launch,S,1
+Clone Alpha,launch,O,0
+Clone Alpha,launch,tE,0
+Clone Alpha,launch,cond,0
+Clone Alpha,launch,oE,0
+Clone Alpha,launch,gE,0
+Clone Alpha,launch,hc,0
+Clone Alpha,launch,inv,0
+Clone Alpha,current,A2,0
+Clone Alpha,current,F2,0
+Clone Alpha,current,B4,0
+Clone Alpha,current,B2,0
+Retriever,launch,T,1
+Retriever,launch,G,0
+Retriever,launch,L,0
+Retriever,launch,S,0
+Retriever,launch,O,1
+Retriever,launch,tE,0
+Retriever,launch,cond,0
+Retriever,launch,oE,0
+Retriever,launch,gE,0
+Retriever,launch,hc,0
+Retriever,launch,inv,0
+Retriever,current,A2,0
+Retriever,current,F2,0
+Retriever,current,B4,0
+Retriever,current,B2,1
+Memo,launch,T,1
+Memo,launch,G,1
+Memo,launch,L,1
+Memo,launch,S,1
+Memo,launch,O,0
+Memo,launch,tE,0
+Memo,launch,cond,0
+Memo,launch,oE,0
+Memo,launch,gE,0
+Memo,launch,hc,0
+Memo,launch,inv,0
+Memo,current,A2,0
+Memo,current,F2,0
+Memo,current,B4,0
+Memo,current,B2,0
+Robin,current,T,1
+Robin,current,G,1
+Robin,current,L,1
+Robin,current,S,1
+Robin,current,O,1
+Robin,current,tE,0
+Robin,current,cond,0
+Robin,current,oE,0
+Robin,current,gE,0
+Robin,current,hc,0
+Robin,current,inv,0
+Robin,current,A2,0
+Robin,current,F2,0
+Robin,current,B4,0
+Robin,current,B2,0
+Robin,current,R1,0
+aeo,current,T,1
+aeo,current,G,1
+aeo,current,L,0
+aeo,current,S,1
+aeo,current,O,1
+aeo,current,tE,0
+aeo,current,cond,0
+aeo,current,oE,0
+aeo,current,gE,0
+aeo,current,hc,0
+aeo,current,inv,0
+aeo,current,A2,0
+aeo,current,F2,0
+aeo,current,B4,0
+aeo,current,B2,0
+aeo,current,R1,0
+Abi,current,T,1
+Abi,current,G,0
+Abi,current,L,0
+Abi,current,S,0
+Abi,current,O,1
+Abi,current,tE,0
+Abi,current,cond,0
+Abi,current,oE,0
+Abi,current,gE,0
+Abi,current,hc,0
+Abi,current,inv,0
+Abi,current,A2,0
+Abi,current,F2,0
+Abi,current,B4,0
+Abi,current,B2,0
+Abi,current,R1,0
+Norbert,current,T,1
+Norbert,current,G,1
+Norbert,current,L,1
+Norbert,current,S,1
+Norbert,current,O,0
+Norbert,current,tE,0
+Norbert,current,cond,0
+Norbert,current,oE,0
+Norbert,current,gE,0
+Norbert,current,hc,0
+Norbert,current,inv,0
+Norbert,current,A2,0
+Norbert,current,F2,0
+Norbert,current,B4,0
+Norbert,current,B2,0
+Norbert,current,R1,0

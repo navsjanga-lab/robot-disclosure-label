@@ -1,0 +1,66 @@
+robot,page,code,value
+NEO,launch,T,1
+NEO,launch,G,1
+NEO,launch,L,1
+NEO,launch,S,1
+NEO,launch,O,0
+NEO,launch,tE,0
+NEO,launch,cond,1
+NEO,launch,oE,0
+NEO,launch,gE,0
+NEO,launch,hc,1
+NEO,launch,inv,1
+Isaac (original),launch,T,1
+Isaac (original),launch,G,1
+Isaac (original),launch,L,0
+Isaac (original),launch,S,1
+Isaac (original),launch,O,0
+Isaac (original),launch,tE,0
+Isaac (original),launch,cond,0
+Isaac (original),launch,oE,0
+Isaac (original),launch,gE,0
+Isaac (original),launch,hc,0
+Isaac (original),launch,inv,0
+Retriever,launch,T,1
+Retriever,launch,G,1
+Retriever,launch,L,0
+Retriever,launch,S,0
+Retriever,launch,O,1
+Retriever,launch,tE,0
+Retriever,launch,cond,0
+Retriever,launch,oE,0
+Retriever,launch,gE,0
+Retriever,launch,hc,0
+Retriever,launch,inv,1
+NEO,current,A2,0
+NEO,current,F2,0
+NEO,current,B4,1
+NEO,current,B2,1
+Isaac 1,current,A2,0
+Isaac 1,current,F2,0
+Isaac 1,current,B4,0
+Isaac 1,current,B2,1
+Clone Alpha,current,A2,0
+Clone Alpha,current,F2,0
+Clone Alpha,current,B4,0
+Clone Alpha,current,B2,0
+Retriever,current,A2,0
+Retriever,current,F2,0
+Retriever,current,B4,0
+Retriever,current,B2,1
+Robin,current,A2,0
+Robin,current,F2,0
+Robin,current,B4,0
+Robin,current,R1,0
+aeo,current,A2,0
+aeo,current,F2,0
+aeo,current,B4,0
+aeo,current,R1,0
+Abi,current,A2,0
+Abi,current,F2,0
+Abi,current,B4,0
+Abi,current,R1,0
+Norbert,current,A2,0
+Norbert,current,F2,0
+Norbert,current,B4,0
+Norbert,current,R1,0

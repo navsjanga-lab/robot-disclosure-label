@@ -1,0 +1,21 @@
+author vs Opus pass: n=150  agreement=0.927  kappa=0.81  95% CI 0.70-0.92
+   differs: NEO/launch/S 1 0
+   differs: Clone Alpha/launch/S 1 0
+   differs: Retriever/launch/inv 0 1
+   differs: Robin/current/T 1 0
+   differs: Robin/current/G 1 0
+   differs: Robin/current/L 1 0
+   differs: Robin/current/S 1 0
+   differs: Abi/current/T 1 0
+   differs: Abi/current/L 0 1
+   differs: Abi/current/S 0 1
+   differs: Retriever/current/B2 1 0
+author vs Sonnet pass: n=65  agreement=0.954  kappa=0.88  95% CI 0.73-1.00
+   differs: NEO/launch/cond 0 1
+   differs: Retriever/launch/G 0 1
+   differs: Retriever/launch/inv 0 1
+Opus vs Sonnet pass: n=65  agreement=0.938  kappa=0.84  95% CI 0.66-0.96
+   differs: NEO/launch/S 0 1
+   differs: NEO/launch/cond 0 1
+   differs: Retriever/launch/G 0 1
+   differs: Retriever/current/B2 0 1

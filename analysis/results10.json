@@ -1,0 +1,118 @@
+{
+ "task_with_trials": {
+  "k": 0,
+  "n": 10,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 28.0
+ },
+ "task_with_conditions": {
+  "k": 0,
+  "n": 10,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 28.0
+ },
+ "generality_with_eval": {
+  "k": 0,
+  "n": 8,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 32.0
+ },
+ "outcome_with_study": {
+  "k": 0,
+  "n": 4,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 49.0
+ },
+ "superlative": {
+  "k": 8,
+  "n": 10,
+  "pct": 80.0,
+  "lo": 49.0,
+  "hi": 94.0
+ },
+ "learning": {
+  "k": 6,
+  "n": 10,
+  "pct": 60.0,
+  "lo": 31.0,
+  "hi": 83.0
+ },
+ "human_control_on_claim_page": {
+  "k": 2,
+  "n": 10,
+  "pct": 20.0,
+  "lo": 6.0,
+  "hi": 51.0
+ },
+ "investor_on_launch_page": {
+  "k": 1,
+  "n": 6,
+  "pct": 17.0,
+  "lo": 3.0,
+  "hi": 56.0
+ },
+ "trial_count_current": {
+  "k": 0,
+  "n": 9,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 30.0
+ },
+ "support_period_current": {
+  "k": 0,
+  "n": 9,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 30.0
+ },
+ "training_use_optout_current": {
+  "k": 1,
+  "n": 9,
+  "pct": 11.0,
+  "lo": 2.0,
+  "hi": 43.0
+ },
+ "remote_disclosed_current": {
+  "k": 3,
+  "n": 9,
+  "pct": 33.0,
+  "lo": 12.0,
+  "hi": 65.0
+ },
+ "remote_known_disclosed": {
+  "k": 2,
+  "n": 4,
+  "pct": 50.0,
+  "lo": 15.0,
+  "hi": 85.0
+ },
+ "care_resident_notice": {
+  "k": 0,
+  "n": 4,
+  "pct": 0.0,
+  "lo": 0.0,
+  "hi": 49.0
+ },
+ "funding_total_to_date_musd": {
+  "sum": 441.3,
+  "min": 0.5,
+  "max": 200.0,
+  "makers": 9
+ },
+ "claim_pages": {
+  "n": 10,
+  "task": 10,
+  "generality": 8,
+  "outcome": 4
+ },
+ "absolute_bound": {
+  "10": 74.1,
+  "50": 94.2,
+  "100": 97.0,
+  "299": 99.0
+ }
+}

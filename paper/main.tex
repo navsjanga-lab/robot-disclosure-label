@@ -1,0 +1,588 @@
+\documentclass{article}
+\PassOptionsToPackage{hyphens}{url}
+
+% Course paper, not a NeurIPS submission: non-anonymous "preprint" option.
+% For the anonymized Position Paper Track look, use \usepackage[position]{neurips_2026}
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[section]{placeins} % keep each section's tables and figures before the next section
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+
+% \todo{}: review notes (hidden by \draftnotesfalse). \fillin{}: values only the author can supply (always red).
+\newif\ifdraftnotes
+\draftnotesfalse
+\newcommand{\todo}[1]{\ifdraftnotes\leavevmode{\color{red}\footnotesize[TODO: #1]}\fi}
+\newcommand{\fillin}[1]{\leavevmode{\color{red}[#1]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Claims Without Trials: A Task-Level Disclosure Label for Home and Care Robots}
+
+\author{%
+  Navya Janga \\
+  Georgia Institute of Technology \\
+  Atlanta, GA \\
+  \texttt{njanga3@gatech.edu} \\
+}
+
+\begin{document}
+\maketitle
+
+
+\ifdraftnotes
+\noindent\fcolorbox{red}{red!4}{\begin{minipage}{0.97\linewidth}\small
+\textbf{Draft status (delete before submitting: set \texttt{\textbackslash draftnotesfalse}).}
+Written end to end by Claude (Anthropic) from research done with the author; disclosed in Section~\ref{sec:ai}. Before submitting:
+(1) \textbf{Verify the Facts tab}: Aeolus and Norbert funding now follow your corrections; 1X's total is a floor.
+(2) \textbf{Lio (F\&P Robotics)}: a care robot found in the logged search; eligibility unresolved and not coded (Appendix~\ref{app:excluded}).
+(3) \textbf{Confirm the second AI pass's model} (Sonnet~5.5, medium effort) before submitting.
+(4) \textbf{Fill the red blanks}: coding hours and repository URL.
+(5) \textbf{Confirm with the instructor} that disclosed AI-written prose is acceptable, and keep only what is true in Section~\ref{sec:ai}.
+\end{minipage}}
+\vspace{1ex}
+\fi
+
+\begin{abstract}
+General-purpose home robots and care robots are moving quickly toward households and care facilities, backed by at least \$441M in disclosed funding and by preorder campaigns that promise to fold laundry and tidy rooms. Prospective buyers, however, cannot learn how often these robots succeed, when remote operators intervene, or what their cameras and sensors retain. We argue that every task a home or care robot is sold on should come with the trials behind it, in a short, standardized label. Robot vacuums and robotaxis, the first autonomous categories to reach homes and public streets, show that mature test methods do not by themselves produce this disclosure. Auditing the launch and current pages of the ten general-purpose home robots and care robots publicly offered in English through 2026, we find that none of 10 task claims reported a trial count or success criterion (95\% CI 0--28\%), none of 4 health or wellbeing claims cited a study, and only 2 of the 4 robots reported to use remote operators disclose this at the point of sale. Research and industrial systems attempting comparable tasks report success below 100\%, with their trials and conditions. We derive a label covering task performance, human involvement, recordings, and support lifetime; show that existing sources can fill each field, although none fills all of them; and argue that it would let buyers and caregivers weigh the trade-offs that matter before a robot enters a home. The corpus is small, and every estimate carries a wide interval.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+General-purpose robots are being sold into homes and care facilities faster than evidence about them reaches buyers. The makers of the ten general-purpose home robots and care robots publicly offered in English have disclosed at least \$441M in funding, and buyers now place \$200--\$250 deposits or commit to \$449--\$499 monthly subscriptions (Table~\ref{tab:corpus}). Yet the demonstration videos behind these purchases do not show how many attempts were recorded, whether the robot was teleoperated, whether the footage was sped up, or how it handles novel items. Because a demonstration often serves both as a technical claim and as fundraising material~\citep{mittr2024}, it rewards the most impressive attempt over the most representative one. At a 2024 investor event, Tesla's Optimus robots served drinks to guests while employees operated them remotely, which the company did not disclose~\citep{bloomberg2024}. We treat this as a problem of incentives rather than honesty, and therefore one that calls for a structural remedy.
+
+Careful readers of robot-learning research ask the same questions of any result: how many trials were run and with what variance; who defined success; whether the robot acted autonomously, end-to-end, and in real time; which conditions were held fixed that will not hold in deployment; and whether the claim concerns one capability or generality. Reporting guidance asks authors to answer them~\citep{rosen2020,nakajima2026}. Product pages answer none.
+
+General-purpose home robots are the third robot category to reach the public. Robot vacuums brought single-chore autonomy into homes under standardized test methods; robotaxis brought general autonomy onto public streets, with published safety data; general-purpose home robots now bring general autonomy into the home, often with a remote operator behind it. This commercial push will continue. Large rounds, including Sunday's \$165M Series~B~\citep{siliconangle2026}, fund staged rollouts, such as Isaac~1's deliveries to California in 2026 and the rest of the United States through 2027~\citep{weave2026}, while autonomy is still supplemented by remote operators. An earlier wave of social robots accustomed households to robots at home, and several stopped working when their makers closed.
+
+The costs of missing evidence fall unevenly. Care robots work beside residents who did not choose them. One robot deployed in hospitals and nursing homes is reported to be about 30\% autonomous, with remote operators controlling the rest~\citep{ap2025}.
+
+We argue that \textbf{each task a home or care robot is sold on should come with its trial data in a short, standardized label}, so that buyers and caregivers can judge four trade-offs before a robot enters a home: how reliably it performs under realistic conditions, when and how often a remote operator intervenes, what is recorded and who sees it, and how long the robot will be supported. We ask:
+\begin{description}[leftmargin=2.6em,labelwidth=2.2em,labelsep=0.4em]
+  \item[RQ1] What evidence accompanies the claims general-purpose home robots and care robots are sold on, and what do sellers disclose about remote operation, recordings, and support?
+  \item[RQ2] How do the best-documented academic and industrial systems report the same capabilities?
+  \item[RQ3] What must a task-level label contain, and can each field be filled from evidence that already exists?
+\end{description}
+
+\noindent We contribute a codebook that applies robotics evaluation questions to product pages, with a dated source for every code; an audit of every general-purpose home robot and care robot publicly offered in English, with funding and prices; a comparison with how documented systems report the same capabilities; and a label in which every field answers an audit finding, tested against existing sources. We make no judgment of any company and draw no legal conclusions.
+
+% ===========================================================================
+\section{Background and related work}
+\label{sec:related}
+
+\paragraph{From vacuums to robotaxis to home robots.}
+Robot vacuums have had a standard performance test for over a decade, now IEC/ASTM 62885-7~\citep{iec62885}. The standard specifies how to measure performance, but it sets no thresholds and requires no one to publish results. When the EU put vacuum performance on a mandatory label, a court annulled it because the test, run with an empty dust container, did not reflect real use~\citep{dyson2018}. The category also shows the failures behind our other fields: development Roombas captured images of people in private settings that outsourced labellers shared online~\citep{guo2022}; compromised vacuums streamed camera video to third parties with no indication on the robot~\citep{techradar2024}; and a promised five years of cloud service ended three years early~\citep{neato2025}. Robotaxis show the next step. Waymo publishes crash rates against human benchmarks with confidence intervals~\citep{waymohub}, yet the scale and location of its remote assistance staff, about 70 people on duty for some 3,000 vehicles and partly in the Philippines, became public through congressional questioning~\citep{axios2026}. California's disengagement reports have been criticized as incomparable across companies~\citep{techcrunch2020dmv}, and the state found the names ``Autopilot'' and ``Full Self-Driving Capability'' misleading~\citep{cadmv2025}. Mature evaluation does not by itself produce disclosure of human involvement.
+
+\paragraph{Evaluating robot results.}
+Headline numbers depend on what was held fixed: models above 90\% on a standard manipulation benchmark nearly collapse when object positions change~\citep{liberopro}, so generality claims need different evidence from task claims, and a buyer cannot extrapolate from a curated demonstration to a different home. Hidden operators are a long-standing concern in human-robot interaction; only 3.7\% of Wizard-of-Oz studies measured the wizard's own error~\citep{riek2012}. Disclosures in demonstration videos improve viewers' understanding of robot capability~\citep{nakajima2026}; we study what reaches buyers. The field's most capable systems increasingly ship with a blog post and a model card rather than a technical report, so deployed systems cannot be checked against published ones. Consumer robots ship with a product page.
+
+\paragraph{Disclosure labels.}
+Effective labels rest on standardized measurements under fixed conditions, and the strongest objection to our position is that most mandated disclosure fails~\citep{benshahar2014}. For connected devices, experts have specified the contents of a privacy and security label~\citep{emami2020}, and the U.S.\ runs a voluntary security label that pairs a short mark with a registry entry~\citep{fcc2024}. Support-period disclosure is law in the UK~\citep{ukpsti2023} and is being phased in across the EU~\citep{cra2024}, yet FTC staff found it on only 21 of 184 connected-product pages~\citep{ftc2024support}. IEEE~7001 treats transparency as stakeholder-specific~\citep{ieee7001,winfield2021} but omits two groups central here: residents who cannot consent, and remote workers who see into homes.
+
+% ===========================================================================
+\section{Method}
+\label{sec:method}
+
+\paragraph{Scope.}
+A robot is a physically embodied machine that senses its surroundings and acts, under software or remote control, where people live or receive care. We include robots publicly offered in English to households or care institutions, by sale, preorder, reservation or beta application, and marketed for consequential purposes: physical help in the home, care, health, or safety, where a failure, a hidden operator, or a recording can harm people. We exclude play, entertainment, and tabletop social robots; developer platforms and kits; and single-chore machines (floor, lawn, laundry-folding, and cooking appliances), which serve as background. Funding source is recorded but not required. Tesla Optimus and Figure 03, announced for homes but not offered, serve as benchmarks (Section~\ref{sec:discussion}). A scoping search, followed by a logged search of filings, campaign pages, and company releases on 16 December 2026, found 56 named candidates, of which 10 are in scope: six general-purpose home robots and four care-setting robots (Table~\ref{tab:corpus}). Appendix~\ref{app:excluded} gives each exclusion.
+
+\paragraph{Pages and codes.}
+For each home robot we coded the Wayback Machine capture closest to when it was first offered that describes the product rather than a placeholder; where no capture could be opened, we used the earliest company text available (Appendix~\ref{app:pages}). Care robots are sold to institutions without a public launch, so their claims are coded from the current page. We also coded the current page of every robot still sold, read on 17 December 2026. The codes operationalize the questions above. Task claims (``folds your laundry'') require a trial count or success criterion; generality claims require an evaluation across tasks or settings; outcome claims about health, wellbeing, development, or independence require a cited study with a sample size. We record whether any capability number states its test conditions. Experience claims (``personality'') require no evidence and are not scored. We also code learning and superlative claims, disclosure of human involvement, recordings and training use, support periods, investor-facing content, and whether remote operation is disclosed where the robot is sold. Separately, we record whether press or the company itself reports that the robot uses remote operators. Where a page is silent we record the absence; as with a paper that omits its variance, missing evidence is itself an observation. For each maker we recorded outside funding before the robot was first offered and to date, and the price buyers pay.
+
+\paragraph{Documented systems (RQ2).}
+For four claimed capabilities (tidying, generalizing to new homes, folding, health outcomes) we selected the best-documented results from academic and industrial groups other than the makers, preferring recent real-world evaluations with trial counts or sample sizes. They show how evidence is reported, not what products can achieve. For absolute claims, we computed how many consecutive successes an exact one-sided 95\% lower bound needs to reach a given rate.
+
+\paragraph{Label derivation and fill test (RQ3).}
+A field enters the label only if an RQ1 finding shows the information missing at the point of sale and RQ2 or an existing regime supplies a reporting format. We tested whether four sources, two research and two product pages, fill each field for one task, laundry folding.
+
+\paragraph{Statistics and reliability.}
+Proportions carry Wilson 95\% intervals. The author coded all 154 values (110 claim codes and 44 disclosure codes), and these codes are reported. To check them, two AI models coded the same values independently, and the author coded without seeing either pass: Claude Opus~5.5 (high effort) coded all values, and Claude Sonnet~5.5 (medium effort) coded 65 (42\%) from the raw page HTML. Agreement with the author was Cohen's $\kappa=0.81$ for the Opus pass (95\% bootstrap CI 0.70--0.92; 150 binary codes) and $\kappa=0.88$ for the Sonnet pass (0.73--1.00; 65 codes). The author's codes stand where a pass disagrees; \texttt{agreement.py} lists each disagreement. A further AI check compared dates, funding, prices, and eligibility with filings and company pages, and the author checked each fact against its source.
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+  \caption{The corpus. Funding in US\$ millions before the robot was first offered and to date (floors where rounds are undisclosed; trackers report \$30--48M for Aeolus). ``Reported'' remote operation comes from press or the company; ``disclosed'' means stated where the robot is sold.}
+  \label{tab:corpus}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}r>{\raggedright\arraybackslash}Y>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
+    \toprule
+    Robot (maker), first offered & Type & Funding & Price & Remote op.\ reported & Disclosed at sale \\
+    \midrule
+    NEO (1X), 2025 & Humanoid & 133.6 / 136.5 & \$20,000 or \$499/mo & Yes & Yes \\
+    Isaac (Weave), 2024 & Mobile & 0.5 / 0.5 & \$59,000 & -- & No longer sold \\
+    Isaac 1 (Weave), 2026 & Mobile & 0.5 / 0.5 & \$7,999 or \$449/mo & Yes & Yes \\
+    Clone Alpha (Clone), 2024 & Humanoid & n/f / 0.6 & Not published & None found & No \\
+    Retriever (Labrador), 2022 & Mobile assistive & 2.4 / 5.5 & \$1,499 & Setup only & Setup only \\
+    Memo (Sunday), 2025 & Mobile & 35 / 200 & Not published (beta) & Yes & No \\
+    Robin (Expper), 2020 & Care & 0.2 / 2.2 & Quote & Yes & No \\
+    aeo (Aeolus), 2020 & Care & 20 / 30 & Quote & Unclear & No \\
+    Abi (Andromeda), 2024 & Care & 1 / 47 & Quote & None found & No \\
+    Norbert (Norbert Health), 2025 & Care & 5 / 19 & Quote & None found & No \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{No claim arrives with its matched evidence, and remote operation is unevenly disclosed (RQ1)}
+
+\begin{table}[t]
+  \caption{Claims and matched evidence on product pages, with Wilson 95\% intervals.}
+  \label{tab:rq1}
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+    \toprule
+    Measure & $k/n$ & Share & 95\% CI \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Claim pages: 6 launch pages (home robots) and 4 current pages (care robots)}} \\
+    Task claim with a trial count or success criterion & 0/10 & 0\% & 0--28\% \\
+    Task claim with test conditions stated for any capability number & 0/10 & 0\% & 0--28\% \\
+    Generality claim with a multi-task or multi-setting evaluation & 0/8 & 0\% & 0--32\% \\
+    Outcome claim with a cited study and sample size & 0/4 & 0\% & 0--49\% \\
+    Superlative or absolute language & 8/10 & 80\% & 49--94\% \\
+    Investor-facing content (launch pages) & 1/6 & 17\% & 3--56\% \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Current pages of the 9 robots still sold}} \\
+    Trial count or sample size for any capability number & 0/9 & 0\% & 0--30\% \\
+    Remote operation disclosed where sold, among robots reported to use it & 2/4 & 50\% & 15--85\% \\
+    Training use of recordings stated, with an opt-out & 1/9 & 11\% & 2--43\% \\
+    Software support period or end date stated & 0/9 & 0\% & 0--30\% \\
+    Care: notice, consent or opt-out for residents & 0/4 & 0\% & 0--49\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+All ten claim pages made task claims, eight made generality claims, and four made outcome claims. No claim came with its matched evidence, and no capability figure stated its test conditions (Table~\ref{tab:rq1}). Generality is the dominant promise: NEO's ``generalist AI model'', Clone Alpha's fifteen pre-installed household skills, Memo working ``in homes it's never seen'', and Norbert's single model that ``turns any robot into a care robot''. Outcome claims cluster in care: Robin promises to improve ``mood and emotional well-being'', Abi offers companionship for residents' ``health and wellbeing'', aeo promises quality of life, and Retriever independence for people with chronic pain. None cites a study.
+
+\paragraph{Human involvement.}
+Four robots still sold are reported to use remote operators during tasks, and two say so where they are sold. NEO's order page describes scheduled remote ``Expert Mode'', and Isaac 1's page offers ``teleoperation assistance when needed to guarantee we complete tasks''. Memo's page states that it ``does not need to learn through human tele-operation in your home'', while Sunday's own report on its beta homes measures the share of task time under teleoperator control~\citep{sunday2026beta}; the two statements are compatible, but only the second tells a household that a remote operator may control the robot. Robin's site does not mention its remote operators~\citep{ap2025}. Retriever's FAQ mentions remote help only during setup, which we count as disclosure but not as ongoing remote operation. Isaac 1's guarantee also shows how human involvement can substitute for evidence: a completion guarantee backed by a remote operator says nothing about autonomous success.
+
+\paragraph{Money, prices, and what buyers receive.}
+The nine makers have disclosed at least \$441M in outside funding, from \$0.5M at Weave to \$200M at Sunday (Table~\ref{tab:corpus}), and one of six launch pages addressed investors (NEO's footer links to investor relations). Buyers pay \$1,499 to \$59,000 up front, or \$449 to \$499 a month for the two robots with subscription plans; care robots are sold by quote. Funding did not predict disclosure: the two best-funded makers are at opposite ends, with 1X disclosing remote operation and training use and Sunday neither. None of the nine current pages states a support period, and only NEO states whether recordings train its models and offers an opt-out. Norbert's page says every deployment improves every Norbert, without saying whether residents can opt out. No care vendor describes notice or consent for residents.
+
+\subsection{Documented systems report failure rates and conditions; products report none (RQ2)}
+
+\begin{table}[t]
+  \caption{How the best-documented academic and industrial systems report the capabilities products claim.}
+  \label{tab:rq2}
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}Y@{}}
+    \toprule
+    Capability & Product claim & Documented results and how they were measured \\
+    \midrule
+    Tidying in homes & NEO: automate your chores; Isaac 1: resets your rooms & \emph{Academic:} OK-Robot, 58.5\% pick-and-drop success in 10 unseen homes, 82.4\% after decluttering~\citep{okrobot}. \emph{Industry:} $\pi_{0.5}$ cleaning in three homes absent from training, 10 trials per task, scored by share of steps completed~\citep{pi05} \\
+    \addlinespace
+    Generalizing to new homes & NEO: generalist AI model; Memo: works in homes it has never seen & $\pi_{0.5}$ as above. On LIBERO-PRO, models above 90\% on the standard benchmark nearly collapse when object positions change~\citep{liberopro} \\
+    \addlinespace
+    Laundry folding & Isaac 1: folds and puts clothes away; Clone Alpha: washes, dries and folds & \emph{Academic:} FoldNet++, over 90\% end-to-end success on unseen T-shirts, about 15 trials, binary success judged by experts~\citep{foldnetpp}. \emph{Industry:} a purpose-built towel folder, 99.5\% over an 18-hour shift, company-reported~\citep{popsci2026}; Sunday's Memo, 99.8\% of task time without teleoperator control, no success rate~\citep{sunday2026beta} \\
+    \addlinespace
+    Health and wellbeing & Robin, Abi, aeo & PARO cluster RCT, 415 residents with dementia: better than usual care on agitation and mood by video rating, no difference on a standard agitation scale~\citep{moyle2017}; meta-analyses mixed~\citep{mehrabi2025,pu2019} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Every documented system reports success below 100\% with its trials, setting, and success criterion (Table~\ref{tab:rq2}), and rates rise as tasks narrow: a general system tidying real homes succeeds in 58.5\% of attempts, an academic folder exceeds 90\% on T-shirts, and a purpose-built towel folder reports 99.5\%, a company figure no one else has replicated. Metrics matter as much as values. $\pi_{0.5}$ reports the share of steps completed and Sunday the share of time without a teleoperator; neither is a task success rate. Per-step rates can look near-perfect while tasks fail: at 99\% per step, a 200-step task succeeds about 13\% of the time ($0.99^{200}\approx0.13$), an illustrative calculation that assumes independent, unrecoverable step errors. A label must therefore fix its metrics.
+
+Eight of ten claim pages used superlative or absolute language, and Isaac 1 guarantees task completion. With $n$ successes in $n$ trials, the exact one-sided 95\% lower bound on a success rate is $0.05^{1/n}$: 74\% after 10 trials and 97\% after 100. Establishing 99\% requires 299 consecutive successes. No page reported any trials.
+
+\subsection{A task-level label, and whether existing evidence can fill it (RQ3)}
+\label{sec:rq3}
+
+\begin{table}[htbp]
+  \caption{Label fields, reported per advertised task.}
+  \label{tab:label}
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}Y>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+    \toprule
+    Field & What it states & Triggering finding & Format from \\
+    \midrule
+    Task performance & Successes / trials with a 95\% interval; who or what judged success, and how; test conditions (number of homes, objects, clutter) & 0/10 task claims with trials (RQ1); absolute claims untestable (RQ2) & Research reporting (Table~\ref{tab:rq2}); robot-vacuum test standard~\citep{iec62885}; crash rates with intervals~\citep{waymohub} \\
+    \addlinespace
+    Human involvement & Whether a remote operator can see or control the robot; which jobs they do (operate, correct, label, reset); when (scheduled, on request, automatic); how often per task, by a fixed definition; operator role and country & 2/4 disclosed at sale; time-share metrics hide task outcomes & NEO's FAQ; lessons of disengagement reports~\citep{techcrunch2020dmv} \\
+    \addlinespace
+    Recordings & What is recorded (video, audio); where it is stored and for how long; who can view it, including remote operators and data labellers; training use and opt-out & 1/9 pages state training use with an opt-out; 0/4 care pages give residents notice & IoT privacy label~\citep{emami2020}; short mark plus registry~\citep{fcc2024} \\
+    \addlinespace
+    Lifetime & Software support end date; what works offline & 0/9 current pages; first-wave shutdowns & UK support-period rule~\citep{ukpsti2023} \\
+    \addlinespace
+    Health claims (if any) & The study behind each outcome claim and its sample size & 0/4 outcome claims cited a study & Clinical reporting~\citep{moyle2017} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\begin{minipage}{0.86\linewidth}\footnotesize
+  \textbf{\normalsize Task: fold clothes}\\[-3pt]
+  \rule{\linewidth}{1.2pt}\\
+  \textbf{Performance} \hfill 47 of 50 trials succeeded (94\%; 95\% CI 84--98\%)\\
+  Success means \hfill folded to the shown template, judged by two raters\\
+  Tested in \hfill 5 homes; mixed T-shirts, towels, trousers; unsorted pile\\[-3pt]
+  \rule{\linewidth}{0.4pt}\\
+  \textbf{Human involvement} \hfill a remote operator may take over when the robot is stuck\\
+  How often \hfill 1 takeover per 6 loads on average (median 2 min)\\
+  When \hfill only after you accept a request; robot's light turns blue\\
+  Who and where \hfill company employees, United States\\[-3pt]
+  \rule{\linewidth}{0.4pt}\\
+  \textbf{Recordings} \hfill video during tasks; stored on the robot for 7 days\\
+  Leaves your home \hfill only during remote sessions \quad Used for training \hfill opt-in\\[-3pt]
+  \rule{\linewidth}{0.4pt}\\
+  \textbf{Lifetime} \hfill security updates until Dec 2031 \quad Works offline: folding yes, remote help no
+  \end{minipage}}
+  \caption{An illustrative label for one task.}
+  \label{fig:label}
+\end{figure}
+
+Table~\ref{tab:label} lists the fields and Figure~\ref{fig:label} shows them for one task; each answers an evaluation question from Section~\ref{sec:intro}. Performance is reported as an interval because real-robot results are often eight successes in ten trials from one session, each reset done by hand, and 8 of 10 is consistent with true rates from 49\% to 94\%; claiming 90\% with an 80\% lower bound takes about 62 trials. The label names who or what judged success, because a success detector has its own error rate, and the number of homes tested, because generalization in imitation learning tracks environment diversity more than demonstration count~\citep{lin2024scaling}. Human involvement is reported per task, by a fixed definition, and by job: in real-robot learning the scarce resource is a person who demonstrates, corrects, labels, and resets, and a remote operator of a home robot may do any of these.
+
+\begin{table}[htbp]
+  \caption{Fill test for laundry folding. Y = filled, P = partly, -- = not stated, n/a = not applicable.}
+  \label{tab:fill}
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Field & FoldNet++ paper & Sunday blog & NEO page & Isaac page \\
+    \midrule
+    Successes / trials & Y & P (counts, no rate) & -- & -- \\
+    Success criterion & Y & -- & -- & -- \\
+    Test conditions & P (unseen T-shirts) & P (20 homes) & -- & -- \\
+    Remote operator: whether and when & n/a & P & Y & -- \\
+    Remote operator: how often & n/a & Y (time share) & -- & -- \\
+    Operator role and country & n/a & -- & Y\textsuperscript{*} & -- \\
+    Recordings and training use & n/a & P (training data only) & P\textsuperscript{*} & -- \\
+    Support end date; offline & n/a & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\footnotesize \textsuperscript{*}From NEO's order-page FAQ (read 17 December 2026).}
+\end{table}
+
+Every field can be filled from some existing source (Table~\ref{tab:fill}): an academic paper fills performance~\citep{foldnetpp}, a company blog reports intervention time~\citep{sunday2026beta}, and NEO's order page states when experts connect, who they are, and whether data trains models. No source fills both performance and human involvement, and Weave's launch page fills nothing. The label requires no new experiments, only that existing evidence be reported per task at the point of sale.
+
+% ===========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why a per-task label.}
+A per-task label attaches evidence to what the robot is sold on, at the moment buyers commit money, and NEO and Isaac~1 show that remote operation can be disclosed at launch.
+
+\paragraph{Announced robots as benchmarks.}
+Two of the most visible home-robot programs are announced but not offered. Tesla has published no preorder, reservation, or price for Optimus~\citep{robozaps2026}, although its demonstrations already shape expectations (Section~\ref{sec:intro}). Figure 03 is designed for the home~\citep{figure2025} but has no announced home delivery date~\citep{techradar2025fig}. Because claims about these robots reach future buyers long before any point of sale, the human-involvement field should apply to public demonstrations as well as to product pages.
+
+\paragraph{Objections.}
+Five objections to the label deserve answers. \emph{Disclosure usually fails}~\citep{benshahar2014}: our label is short, standardized, and numeric, and a cue on the robot when a remote operator connects reaches everyone in the room. \emph{Testing is expensive}: the label sets no minimum and reports the trials already run, with an interval showing what they support. \emph{Trade secrets}: every field describes the offer, not the method. \emph{Teleoperation is a legitimate path to autonomy}: agreed; much robot data is teleoperated, and the label asks only that this be stated. \emph{Metrics can be gamed}: hence fixed definitions for every field, the lesson of disengagement reports.
+
+\paragraph{Care settings and remote workers.}
+Where an institution buys the robot, the human-involvement and recordings fields matter most to residents, who did not choose it and may be unable to consent; a one-page version belongs in the notice given at admission or deployment. Residents speaking with Robin, for example, may be speaking with a remote operator. These fields also make visible the operators and labellers who see into homes, giving households a basis for asking how that work is governed.
+
+% ===========================================================================
+\section{Limitations and future work}
+\label{sec:limits}
+
+\paragraph{Evidence held privately.}
+We audited public pages, so our results describe what reaches buyers, not what companies hold; trial data may be shared only with investors or institutional buyers. A survey of founders and engineers at the ten companies would ask, for each advertised task, whether they hold the evidence each label field requires, with whom they have shared it, and what they would publish. Rerunning the fill test on the responses would distinguish missing evidence from undisclosed evidence. A parallel survey of care institutions would show what vendors provide at procurement.
+
+\paragraph{The label is untested with users.}
+The fill test covers one task and four sources, and two of its cells rest on NEO's FAQ as read through a third-party mirror; extending it to tidying and care tasks is a first step. A second is a between-subjects study following the design used for disclosures in demonstration videos~\citep{nakajima2026}. Participants would view a product page with or without the label, or with variants such as an interval versus a bare rate, and then estimate the robot's success rate, whether a remote operator may control it, and what it records. Outcomes would include estimation accuracy, trust, and purchase intention, with participants drawn from the populations these robots target, including older adults, family caregivers, and care staff.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+No general-purpose home robot or care robot publicly offered in English supported a claim with the evidence its type requires, and half of those reported to use remote operators do not say so where they are sold (RQ1). Documented systems report success rates and conditions, and none reaches 100\% (RQ2). A per-task label covering performance, human involvement, recordings, and lifetime can be filled from existing evidence, although no single source fills it today (RQ3). Robots should ship with their trials, so that the people who buy them and the people who live beside them can judge what they are getting.
+
+\section{AI assistance disclosure}
+\label{sec:ai}
+
+The author set the position, research question, and scope, settled the coding rules, coded all 154 values the paper reports, checked every fact against its source, and directed every revision. Claude Opus~5.5 (Anthropic) drafted and revised the text at the author's direction, formatted the paper, wrote the analysis code, and assisted with the candidate search, retrieval of archived pages, the search for documented systems, and a check of dates, funding, and prices. To check the author's blind pass, Claude Opus~5.5 (high effort) and Claude Sonnet~5.5 (medium effort) each coded the values independently, without access to the author's codes (Section~\ref{sec:method}).
+\todo{Keep only what is true when you submit.}
+
+% ===========================================================================
+\clearpage
+\section*{Reproducibility statement}
+\addcontentsline{toc}{section}{Reproducibility statement}
+
+This is a document audit, not a trained model, so several requested items have audit analogues.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}Y@{}}
+    \toprule
+    Item & This study \\
+    \midrule
+    Repository & \fillin{URL}. Contains the coded data, the coding and verification workbooks, \texttt{analysis10.py}, \texttt{agreement.py}, \texttt{results10.json}, the three sets of codes, the facts table with sources, the codebook, and the search log. \\
+    Environment & Python 3.13.18, standard library only. \\
+    Hardware & MacBook Pro 14-inch (2024), Apple M4 Pro, 24\,GB RAM, macOS Golden Gate 27.0.1; no GPU. \\
+    Command & \texttt{python3 analysis10.py results10.json} reproduces every proportion, interval, and bound; \texttt{python3 agreement.py} reproduces $\kappa$ and lists each disagreement. \\
+    Random seeds & Seed 0 for the 5,000-draw bootstrap of $\kappa$; all other computations are deterministic, and the author coded every value, so no sample was drawn. \\
+    Variance reported & Wilson 95\% intervals on every proportion with $k$ and $n$; Cohen's $\kappa$ with bootstrap 95\% intervals for each AI pass against the author. \\
+    ``Evaluation episodes'' & 56 named candidates, 10 robots in scope; 6 launch pages; 9 current pages; 4 care claim pages; 154 coded values; funding for 9 makers; 4 sources in the fill test. \\
+    Wall-clock time & No training; the analysis runs in under a second. Author coding about 6 hours. \\
+    Data snapshot & Current pages read 17 December 2026; launch sources in Appendix~\ref{app:pages}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{What cannot be rerun exactly.} Live pages change, so current-page codes are tied to the read date, as are the launch codes for NEO and Isaac~1, which were read from live pages. The other launch codes can be repeated from the archived captures, the dated press release, and the quoted company text.
+
+\small
+\begin{thebibliography}{40}
+
+\bibitem[Associated Press(2025)]{ap2025}
+H.~Golden.
+\newblock A robot programmed to act like a 7-year-old girl works to combat fear and loneliness in hospitals.
+\newblock Associated Press, 19 September 2025.
+
+\bibitem[Axios(2026)]{axios2026}
+Axios.
+\newblock Senator calls for federal oversight of remote helpers for autonomous vehicles, 31 March 2026.
+\newblock \url{https://www.axios.com/2026/03/31/autonomous-vehicles-remote-av-federal-markey}.
+
+\bibitem[Ben-Shahar and Schneider(2014)]{benshahar2014}
+O.~Ben-Shahar and C.~E. Schneider.
+\newblock \emph{More Than You Wanted to Know: The Failure of Mandated Disclosure}.
+\newblock Princeton University Press, 2014.
+
+\bibitem[Black et~al.(2025)]{pi05}
+K.~Black et~al. (Physical Intelligence).
+\newblock $\pi_{0.5}$: a vision-language-action model with open-world generalization.
+\newblock In \emph{Conference on Robot Learning}, PMLR 305, 2025. arXiv:2504.16054.
+
+\bibitem[Bloomberg(2024)]{bloomberg2024}
+Bloomberg News.
+\newblock Tesla Optimus bots were remotely operated at Cybercab event, 14 October 2024.
+
+\bibitem[California DMV(2025)]{cadmv2025}
+California Department of Motor Vehicles.
+\newblock {DMV} finds {Tesla} violated {California} state law, 16 December 2025.
+\newblock \url{https://www.dmv.ca.gov/portal/news-and-media/dmv-finds-tesla-violated-california-state-law/}.
+
+\bibitem[Chen et~al.(2026)]{foldnetpp}
+Y.~Chen, Z.~Wei, B.~Xiao, Z.~Zhang, and H.~Wang.
+\newblock {FoldNet++}: a large-scale synthetic dataset for robotic {T}-shirt folding and unfolding.
+\newblock arXiv:2609.12433, 2026.
+
+\bibitem[DeGeurin(2026)]{popsci2026}
+M.~DeGeurin.
+\newblock Robots are finally folding towels.
+\newblock \emph{Popular Science}, 3 December 2026.
+\newblock \url{https://popsci.com/technology/robots-folding-towels}.
+
+\bibitem[Emami-Naeini et~al.(2020)]{emami2020}
+P.~Emami-Naeini, Y.~Agarwal, L.~F. Cranor, and H.~Hibshi.
+\newblock Ask the experts: What should be on an {IoT} privacy and security label?
+\newblock In \emph{IEEE Symposium on Security and Privacy}, 2020.
+
+\bibitem[EU General Court(2018)]{dyson2018}
+General Court of the European Union.
+\newblock Case T-544/13 RENV, \emph{Dyson v Commission}, judgment of 8 November 2018 (Press Release No 168/18).
+
+\bibitem[European Union(2024)]{cra2024}
+European Union.
+\newblock Regulation ({EU}) 2024/2847 (Cyber Resilience Act).
+\newblock \url{https://eur-lex.europa.eu/eli/reg/2024/2847/oj}.
+
+\bibitem[FCC(2024)]{fcc2024}
+Federal Communications Commission.
+\newblock Cybersecurity labeling for Internet of Things, Report and Order, FCC 24-26, March 2024.
+
+\bibitem[Figure AI(2025)]{figure2025}
+Figure AI.
+\newblock Introducing Figure 03, 9 October 2025.
+\newblock \url{https://www.figure.ai/news/introducing-figure-03}.
+
+\bibitem[FTC staff(2024)]{ftc2024support}
+FTC staff.
+\newblock Smart device makers' failure to provide updates may leave you smarting.
+\newblock Staff Perspective, November 2024.
+
+\bibitem[Guo(2022)]{guo2022}
+E.~Guo.
+\newblock A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook?
+\newblock \emph{MIT Technology Review}, 19 December 2022.
+
+\bibitem[IEC/ASTM(2020)]{iec62885}
+IEC and ASTM International.
+\newblock IEC/ASTM 62885-7:2020, Surface cleaning appliances, Part 7: Dry-cleaning robots for household or similar use, Methods for measuring the performance, 2020 (replaces IEC 62929:2014).
+
+\bibitem[IEEE(2022)]{ieee7001}
+IEEE.
+\newblock {IEEE} Std 7001-2021: Standard for transparency of autonomous systems, 2022.
+
+\bibitem[Lin et~al.(2025)]{lin2024scaling}
+F.~Lin, Y.~Hu, P.~Sheng, C.~Wen, J.~You, and Y.~Gao.
+\newblock Data scaling laws in imitation learning for robotic manipulation.
+\newblock In \emph{International Conference on Learning Representations}, 2025. arXiv:2410.18647.
+
+\bibitem[Liu et~al.(2024)]{okrobot}
+P.~Liu, Y.~Orru, J.~Vakil, C.~Paxton, N.~M.~M. Shafiullah, and L.~Pinto.
+\newblock {OK-Robot}: What really matters in integrating open-knowledge models for robotics.
+\newblock In \emph{Robotics: Science and Systems}, 2024.
+
+\bibitem[Mehrabi and Ghezelbash(2025)]{mehrabi2025}
+F.~Mehrabi and A.~Ghezelbash.
+\newblock Wired for companionship: a meta-analysis on social robots filling the void of loneliness in later life.
+\newblock \emph{The Gerontologist}, 2025. doi:10.1093/geront/gnaf219.
+
+\bibitem[MIT Technology Review(2024)]{mittr2024}
+MIT Technology Review.
+\newblock A skeptic's guide to humanoid-robot videos, 27 August 2024.
+\newblock \url{https://www.technologyreview.com/2024/08/27/1103035/a-skeptics-guide-to-humanoid-robot-videos/}.
+
+\bibitem[Moyle et~al.(2017)]{moyle2017}
+W.~Moyle, C.~J. Jones, J.~E. Murfield, et~al.
+\newblock Use of a robotic seal as a therapeutic tool to improve dementia symptoms: A cluster-randomized controlled trial.
+\newblock \emph{Journal of the American Medical Directors Association}, 18(9):766--773, 2017.
+
+\bibitem[Nakajima(2026)]{nakajima2026}
+N.~Nakajima.
+\newblock Robot demonstration videos should include transparency disclosures.
+\newblock In \emph{NeurIPS 2026, Position Paper Track}, 2026.
+
+\bibitem[Pu et~al.(2019)]{pu2019}
+L.~Pu et~al.
+\newblock The effectiveness of social robots for older adults: A systematic review and meta-analysis of randomized controlled studies.
+\newblock \emph{The Gerontologist}, 59(1):e37--e51, 2019.
+
+\bibitem[Riek(2012)]{riek2012}
+L.~D. Riek.
+\newblock Wizard of {Oz} studies in {HRI}: a systematic review and new reporting guidelines.
+\newblock \emph{Journal of Human-Robot Interaction}, 1(1):119--136, 2012.
+
+\bibitem[Robozaps(2026)]{robozaps2026}
+Robozaps.
+\newblock Tesla Optimus review 2026: price, Gen 2 and is it for sale yet?, accessed 17 December 2026.
+
+\bibitem[Rosen et~al.(2020)]{rosen2020}
+E.~Rosen, S.~Tellex, and G.~Konidaris.
+\newblock Steps towards best practices for robot videos.
+\newblock arXiv:2007.06218, 2020.
+
+\bibitem[SiliconANGLE(2026)]{siliconangle2026}
+SiliconANGLE.
+\newblock Sunday Robotics raises \$165M Series B for its household robot Memo, 12 March 2026.
+
+\bibitem[Sunday Robotics(2026)]{sunday2026beta}
+Sunday Robotics.
+\newblock Memo beta (company blog).
+\newblock \url{https://www.sunday.ai/blog/beta}. Accessed 12 Dec 2026.
+
+\bibitem[TechCrunch(2020)]{techcrunch2020dmv}
+TechCrunch.
+\newblock Autonomous vehicle reporting data is driving {AV} innovation right off the road, 4 August 2020.
+\newblock \url{https://techcrunch.com/2020/08/04/autonomous-vehicle-reporting-data-is-driving-av-innovation-right-off-the-road/}.
+
+\bibitem[TechRadar(2024)]{techradar2024}
+L.~Ulanoff.
+\newblock If you think your robot vacuum is watching you, you might not be wrong.
+\newblock \emph{TechRadar}, October 2024.
+
+\bibitem[TechRadar(2025)]{techradar2025fig}
+TechRadar.
+\newblock Figure 03 might be the home robot that changes everything, if it ever goes on sale, October 2025.
+
+\bibitem[9to5Mac(2025)]{neato2025}
+9to5Mac.
+\newblock Neato cloud shutdown is the latest example of a failed company bricking smart products, 27 October 2025.
+
+\bibitem[UK Government(2023)]{ukpsti2023}
+UK Government.
+\newblock The Product Security and Telecommunications Infrastructure (Security Requirements for Relevant Connectable Products) Regulations 2023, {SI} 2023/1007.
+
+\bibitem[Waymo(2026)]{waymohub}
+Waymo.
+\newblock Safety impact data hub.
+\newblock \url{https://waymo.com/safety/impact/}. Accessed 16 December 2026.
+
+\bibitem[Weave Robotics(2026)]{weave2026}
+Weave Robotics.
+\newblock Isaac 1 product page and FAQ.
+\newblock \url{https://www.weaverobotics.com/isaac-1}. Accessed 16 December 2026.
+
+\bibitem[Winfield et~al.(2021)]{winfield2021}
+A.~F.~T. Winfield, S.~Booth, L.~A. Dennis, et~al.
+\newblock {IEEE P7001}: A proposed standard on transparency.
+\newblock \emph{Frontiers in Robotics and AI}, 8:665729, 2021.
+
+\bibitem[Zhou et~al.(2025)]{liberopro}
+X.~Zhou, Y.~Xu, G.~Tie, Y.~Chen, G.~Zhang, D.~Chu, P.~Zhou, and L.~Sun.
+\newblock {LIBERO-PRO}: Towards robust and fair evaluation of vision-language-action models beyond memorization.
+\newblock arXiv:2510.03827, 2025.
+
+\end{thebibliography}
+\normalsize
+
+% ===========================================================================
+\appendix
+
+\section{Coded pages}
+\label{app:pages}
+
+Archived captures are at web.archive.org/web/\emph{timestamp}/\emph{URL}. Where no capture of the launch page could be opened, we coded the earliest company text available; live pages were read on 17 December 2026. Every code and its evidence is in the coding workbook.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}Y@{}}
+  \toprule
+  Robot & Claims coded from & Source & URL \\
+  \midrule
+  NEO & Live order page & live & 1x.tech/order \\
+  Isaac & Launch page & 2025-04-15 capture & weaverobotics.com \\
+  Isaac 1 & Live product page & live & weaverobotics.com/isaac-1 \\
+  Clone Alpha & Pre-order text quoted in press & 2024-12 & clonerobotics.com/pre-order \\
+  Retriever & Launch press release & 2022-01-04 & PR Newswire 301453169 \\
+  Memo & Launch page & 2025-11-21 capture & sunday.ai \\
+  Robin & Current page & live & robinrobot.com/meet-robin \\
+  aeo & Current page & live & aeolusbot.com \\
+  Abi & Current page & live & andromedarobotics.ai/product \\
+  Norbert & Current page & live & norberthealth.com \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% The NeurIPS paper checklist is required only for a real NeurIPS submission.
+% \newpage
+% \input{checklist.tex}
+
+\section{Candidates considered and excluded}
+\label{app:excluded}
+\begin{table}[htbp]
+  \centering\small
+  \caption{Excluded candidates.}
+  \begin{tabular}{@{}p{0.36\linewidth}p{0.58\linewidth}@{}}
+    \toprule
+    Candidate (maker) & Reason \\
+    \midrule
+    Isaac 0 (Weave); Posha & Single-chore machines (laundry folding, cooking) \\
+    Matic & Single-chore cleaning robot; floor and lawn robots are background \\
+    Jibo, Vector, Cozmo, Loona, temi, EBO X, ElliQ, Moxie, Miko 3, Jennie, Ohmni, Mabu & Tabletop or social companion, play, telepresence, or home-monitoring robots: outside the purpose rule. Earlier wave and lifetime evidence \\
+    Amazon Astro & Home-monitoring robot \\
+    K-Bot (K-Scale Labs); Misty II; G1, Go2, R1 (Unitree); Reachy Mini; Dash & Developer platforms, programmable kits, or entertainment robots \\
+    Optimus Prime (Robosen) & Play-only toy \\
+    Tesla Optimus; Figure 03 & Announced for homes but not publicly offered; benchmarks \\
+    UBTECH U1 & Preorders in China only \\
+    Samsung Ballie & Not shipped \\
+    Kuri, Joy for All, QTrobot, Stretch, Moxi, LOVOT, Buddy, Obi, Pillo & Not offered in English, not offered to individuals, staff-facing, or outside the purpose rule \\
+    Emo, Eilik, Moflin, Romi, aibo, Roybi, Hyodol, Keecker & Desktop, companion, toy, or multimedia robots: outside the purpose rule \\
+    Lio (F\&P Robotics) & Care robot; English-language offer not confirmed, not coded \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Sensitivity to the scope rule}
+\label{app:sensitivity}
+
+Before the scope was narrowed, a first pass coded 16 launch pages of venture-backed consumer robots first offered from 2014, most of them social and companion robots. The pattern was the same: 0 of 13 task claims reported a trial count or success criterion (95\% CI 0--23\%), 0 of 5 outcome claims cited a study (0--43\%), 0 of 7 generality claims had a multi-setting evaluation (0--35\%), 2 of 16 pages disclosed human involvement (3--36\%), and 5 of 16 addressed investors (14--56\%). These first-pass codes were not recoded and are reported only to show that the evidence gap is not specific to the current wave.
+
+\end{document}
